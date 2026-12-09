@@ -265,7 +265,15 @@ function b64url(text){
 }
 function linkUrl(){ return new URL("proposal.html", location.href).href + "?d=" + b64url(JSON.stringify(payload())); }
 
-async function finalLink(){ return linkUrl(); } // long links, no shortening
+async function finalLink(){
+  // short link through the Worker (the long link is too long to open); falls back to the long link
+  const long = linkUrl();
+  if (WORKER.startsWith("__")) return long;
+  try {
+    const r = await fetch(WORKER + "/shorten", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({d: long.split("?d=")[1]})});
+    const j = await r.json(); return j.url || long;
+  } catch(e){ return long; }
+}
 $("gen").onclick = async () => { $("link").textContent = await finalLink(); };
 $("copy").onclick = async () => {
   const url = await finalLink(); $("link").textContent = url;
