@@ -634,8 +634,9 @@ function legsOf(pts){
 function parseBookingPage(text){
   const sections = [];
   let sec = null;
-  for (const raw of text.replace(/\r/g, "").split("\n")){
-    const l = raw.trim();
+  // "Option 2" is often glued to the end of the price line; move it onto its own line
+  for (const raw of text.replace(/\r/g, "").replace(/[ \t]+(?=(Option\s+\d+|Total Fare \(Per Person\)|Pricing Details)\s*$)/gm, "\n").split("\n")){
+    const l = raw.trim().replace(/\s{2,}Pricing Details$/, "");
     if (/^Option\s+\d+$/i.test(l)){ sec = {lines: []}; sections.push(sec); continue; }
     if (!sec){ sec = {lines: []}; sections.push(sec); }
     sec.lines.push(l);
@@ -654,7 +655,8 @@ function parseBookingPage(text){
         if (L[i + 1] === "+1") i++;
         continue;
       }
-      if (l === "Total Fare (Per Person)" && /^\$/.test(L[i + 1] || "")){ price = Math.round(Number(L[i + 1].replace(/[$,]/g, "")) || 0); i++; continue; }
+      const pm = (L[i + 1] || "").match(/^\$([\d,]+(?:\.\d+)?)/);
+      if (l === "Total Fare (Per Person)" && pm){ price = Math.round(Number(pm[1].replace(/,/g, "")) || 0); i++; continue; }
       if (!cur) continue;
       if (!cur.code && (m = l.match(AIRPORT_RE))){ cur.name = m[1]; cur.code = m[2]; continue; }
       if ((m = l.match(TRAVEL_RE))){ cur.travel = m[1]; continue; }
@@ -665,6 +667,7 @@ function parseBookingPage(text){
       }
       if ((m = l.match(TOTAL_RE))){ journeys.push({points: pts.slice(jStart), total: fmtDur(m[1])}); jStart = pts.length; continue; }
     }
+    if (pts.length > jStart) journeys.push({points: pts.slice(jStart), total: ""}); // a journey with no "Total Flight Duration" line
     if (!journeys.length) continue;
     const outbound = legsOf(journeys[0].points);
     const ret = journeys[1] ? legsOf(journeys[1].points) : [];
@@ -674,6 +677,7 @@ function parseBookingPage(text){
     if (!price) missing.push("price");
     if (!code) missing.push("airline");
     if (outbound.some(l => !l.depTime || !l.arrTime)) missing.push("some times");
+    if (journeys[1] && !journeys[1].total) missing.push("return total time");
     missing.push("baggage");
     options.push({
       missing, label: "",
@@ -687,7 +691,18 @@ function parseBookingPage(text){
   const first = options[0] && options[0].segments[0] ? options[0].segments[0].fromCode : "";
   const last = options[0] && options[0].segments.length ? options[0].segments[options[0].segments.length - 1].toCode : "";
   const dateText = options[0] && options[0].segments[0] ? options[0].segments[0].depDate : "";
-  return {options, first, last, dateText};
+  // the paste has no year: use the next year (this year or up to two years ahead) whose weekday matches
+  let year = null;
+  const dm = (dateText || "").match(/^(\w{3}) (\w{3}) (\d{1,2})$/);
+  if (dm){
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const now = new Date().getFullYear();
+    for (let y = now; y <= now + 2 && !year; y++){
+      const d = new Date(y, months.indexOf(dm[2]), Number(dm[3]));
+      if (d.toLocaleDateString("en-US", {weekday: "short"}) === dm[1]) year = y;
+    }
+  }
+  return {options, first, last, dateText, year};
 }
 function applyQuote(text){
   const r = /Total Fare \(Per Person\)|Total Flight Duration/i.test(text) ? parseBookingPage(text) : parseQuote(text);
@@ -696,7 +711,7 @@ function applyQuote(text){
   if (r.first && AP[r.first]){ S.fromCode = r.first; S.fromCity = AP[r.first][1]; $("fromCode").value = r.first; $("fromCity").value = S.fromCity; }
   if (r.last && AP[r.last]){ S.toCode = r.last; S.toCity = AP[r.last][1]; $("toCode").value = r.last; $("toCity").value = S.toCity; }
   if (r.dateText){
-    const year = S.dateIso ? S.dateIso.slice(0, 4) : new Date().getFullYear();
+    const year = r.year || (S.dateIso ? S.dateIso.slice(0, 4) : new Date().getFullYear());
     S.date = `${r.dateText}, ${year}`; S.dateIso = isoOf(S.date, year); $("date").value = S.date;
   }
   save(); renderOptions();
