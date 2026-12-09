@@ -26,6 +26,7 @@
   .air-mark{width:52px;height:52px;border-radius:12px;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
   .air-logo{width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
   .time{font-weight:700;font-size:15px}
+  .route{font-size:13px;color:var(--navy);font-weight:700;margin-top:3px;letter-spacing:.06em}
   .air{font-size:13px;color:var(--muted)}
   .air strong{color:var(--navy)}
   .price{background:var(--cream);border-radius:14px;padding:14px;text-align:center;display:flex;flex-direction:column;justify-content:center}
@@ -57,7 +58,7 @@
 <body>
 
 <header>
-  <img id="logo" src="logo.png" alt="Voya Wings">
+  <img id="logo" src="logo.png" alt="Voya Wings" onerror="this.outerHTML='<div style=&quot;font-family:Georgia,serif;letter-spacing:.42em;color:#c9a35b;font-size:18px;text-transform:uppercase&quot;>Voya Wings</div>'">
   <div class="call">Questions? Call <a id="tel" href="tel:+18886222806">+1 888 622 2806</a></div>
 </header>
 
@@ -146,7 +147,7 @@ if (!D || !Array.isArray(D.options)) {
         <div class="opt">${esc(o.label)} · ${esc(o.cabin)}</div>
         <div class="badges">${badges}</div>
         <div class="leg">${airMark(o)}
-          <div><div class="time">${esc(first.depTime)} → ${esc(last.arrTime)}</div><div class="air"><strong>${esc((o.airline || {}).code)}</strong> · ${esc((o.airline || {}).name)} · ${esc(o.stops)}</div></div>
+          <div><div class="time">${esc(first.depTime)} → ${esc(last.arrTime)}</div><div class="route">${esc([first.fromCode, ...segs.map(s => s.toCode)].filter(Boolean).join(" → "))}</div><div class="air"><strong>${esc((o.airline || {}).code)}</strong> · ${esc((o.airline || {}).name)} · ${esc(o.stops)}</div></div>
           <div class="air">${esc(o.duration)}</div>
         </div>
       </div>
