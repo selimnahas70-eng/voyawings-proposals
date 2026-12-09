@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoyaWings Flight Proposal</title>
+<style>
+  :root{--navy:#0f2c4a;--navy2:#173d62;--gold:#c9a35b;--cream:#f6f1e7;--ink:#1a2332;--muted:#6b7385;--line:#e3dccd;--white:#fff;--good:#1f7a4d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+  header{background:var(--navy);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header img{height:64px;width:auto;display:block}
+  .call{color:var(--cream);font-size:14px;text-align:right}
+  .call a{color:var(--gold);font-weight:700;text-decoration:none}
+  main{max-width:960px;margin:0 auto;padding:18px 20px 56px}
+  .hero{background:var(--navy);color:var(--cream);border-radius:16px;padding:18px 22px;margin-bottom:16px}
+  .hero h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:26px;letter-spacing:.02em}
+  .hero .meta{font-size:13px;color:#cfd8e6;margin-top:6px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;display:grid;grid-template-columns:1fr 220px;gap:18px}
+  @media(max-width:700px){.card{grid-template-columns:1fr}}
+  .opt{font-family:Georgia,serif;font-size:19px;color:var(--navy)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--cream);color:var(--navy);border:1px solid var(--line)}
+  .badge.gold{background:#f7ecd6;border-color:#e3cd9c;color:#7a5a1c}
+  .leg{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding-top:12px;border-top:1px dashed var(--line)}
+  .air-mark{width:52px;height:52px;border-radius:12px;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+  .air-logo{width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
+  .time{font-weight:700;font-size:15px}
+  .air{font-size:13px;color:var(--muted)}
+  .air strong{color:var(--navy)}
+  .price{background:var(--cream);border-radius:14px;padding:14px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+  .cur{font-family:Georgia,serif;font-size:30px;color:var(--navy)}
+  .per{font-size:11px;color:var(--muted)}
+  .btn{display:block;background:var(--navy);color:var(--cream);border-radius:10px;padding:11px 12px;font-weight:700;text-decoration:none;margin-top:10px;text-align:center;border:0;font:inherit;width:100%;cursor:pointer}
+  .btn:hover{background:var(--navy2)}
+  .btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line);margin-top:6px}
+  .details{display:none;grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+  .details.open{display:block}
+  .layover{text-align:center;font-size:12px;color:#7a5a1c;background:#f7ecd6;border-radius:999px;padding:4px 10px;margin:8px auto;width:fit-content}
+  .legrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:12px;align-items:center;padding:10px 0;font-size:14px}
+  .when:last-child{text-align:right}
+  .mid{text-align:center}
+  .bar{height:1px;background:var(--gold);margin:8px 0;position:relative}
+  .bar::after{content:"";position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .muted{color:var(--muted);font-size:12px}
+  .kvs{margin-top:10px;border-top:1px solid var(--line)}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv span:first-child{color:var(--muted)}
+  .riskbox{display:flex;gap:14px;align-items:flex-start;background:var(--navy);color:var(--cream);border-radius:14px;padding:16px 18px;margin-top:14px}
+  .riskbox strong{font-family:Georgia,serif;font-size:17px;font-weight:normal;color:var(--gold)}
+  .riskbox .rb-body{font-size:13px;line-height:1.5;margin-top:4px;color:#dbe3ef}
+  .foot{background:var(--navy);color:var(--cream);border-radius:14px;padding:16px 18px;font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .foot a{color:var(--gold);font-weight:700;text-decoration:none}
+  #err{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <img id="logo" src="logo.png" alt="Voya Wings">
+  <div class="call">Questions? Call <a id="tel" href="tel:+18886222806">+1 888 622 2806</a></div>
+</header>
+
+<main>
+  <div id="content">
+    <div class="hero"><h1 id="route"></h1><div class="meta" id="meta"></div></div>
+    <div id="cards"></div>
+    <div class="foot">
+      <div><strong>Choose an option, then send us your request.</strong><br>We reply with the final price and seat availability before you pay.</div>
+      <div>Email <a id="mailFoot" href="#"></a><br>No online payment.</div>
+    </div>
+  </div>
+  <div id="err"><strong>This link is incomplete.</strong><br>Ask your VoyaWings agent for a new link.</div>
+</main>
+
+<script>
+const money = n => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function decodeData(token){
+  let s = String(token || "").replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+let D = null;
+try {
+  const token = new URLSearchParams(location.search).get("d");
+  D = token ? decodeData(token) : null;
+} catch (e) { D = null; }
+
+if (!D || !Array.isArray(D.options)) {
+  document.getElementById("content").hidden = true;
+  document.getElementById("err").style.display = "block";
+} else {
+  const r = D.route || {};
+  document.getElementById("route").textContent = `${r.from || ""} (${r.fromCode || ""}) → ${r.to || ""} (${r.toCode || ""})`;
+  document.getElementById("meta").textContent = `${D.date || ""} · ${D.passengers || "1 traveler"} · Prices per adult in USD`;
+  document.getElementById("tel").textContent = D.phone || "";
+  document.getElementById("mailFoot").textContent = D.email || "";
+  document.getElementById("mailFoot").href = "mailto:" + (D.email || "");
+  document.getElementById("tel").href = "tel:" + String(D.phone || "").replace(/[^\d+]/g, "");
+
+  const part = (t, i) => (String(t || "").split("·")[i] || "").trim();
+
+  function airMark(o){
+    const a = o.airline || {};
+    return `<img class="air-logo" src="logos/${encodeURIComponent(a.code || "")}.png" alt="${esc(a.name || a.code)}" onerror="this.outerHTML='<div class=&quot;air-mark&quot; title=&quot;${esc(a.name || a.code)}&quot;>${esc(a.code || "")}</div>'">`;
+  }
+
+  function detailsHtml(o){
+    const legs = (o.segments || []).map((s, i) => {
+      const lay = (i > 0 && s.layover) ? `<div class="layover">Layover · ${esc(s.layover)}</div>` : "";
+      return lay + `<div class="legrow">
+        <div class="when"><div class="muted">${esc(s.depDate)}</div><strong>${esc(s.depTime)}</strong><div>${esc(s.fromName)}</div></div>
+        <div class="mid"><div class="air">${esc(s.carrierName || (o.airline || {}).name || "")} · ${esc(s.flight)} · ${esc(s.cabin || o.cabin)}</div><div class="bar"></div><div class="air">${esc(s.duration)}${s.overnight ? " · overnight" : ""}</div></div>
+        <div class="when"><div class="muted">${esc(s.arrDate)}</div><strong>${esc(s.arrTime)}</strong><div>${esc(s.toName)}</div></div>
+      </div>`;
+    }).join("");
+    const rk = D.risk || {};
+    return `${legs}
+      <div class="kvs">
+        <div class="kv"><span>Cabin</span><span>${esc(o.cabin)}</span></div>
+        <div class="kv"><span>Total travel time</span><span>${esc(o.duration)}</span></div>
+        <div class="kv"><span>Stops</span><span>${esc(o.stops)}</span></div>
+        <div class="kv"><span>Baggage</span><span>${esc(o.baggage)}</span></div>
+        <div class="kv"><span>Price per adult</span><span>${money(o.price)} USD</span></div>
+      </div>
+      <div class="riskbox"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 L28 6 V16 C28 25 22 30 15 33 C8 30 2 25 2 16 V6 Z" fill="#c9a35b"/><path d="M9 17 L13.5 21.5 L21.5 13.5" stroke="#0f2c4a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>${esc(rk.title || "Book with confidence")}</strong><div class="rb-body">${esc(rk.body || "")}</div></div></div>`;
+  }
+
+  function mailto(o){
+    const subject = `Flight request: ${o.label} ${r.fromCode || ""} to ${r.toCode || ""}, ${D.date || ""}`;
+    const body = `Hello VoyaWings,\n\nI would like to request ${o.label} (${o.cabin}, ${(o.airline || {}).name || ""}) from ${r.from || ""} to ${r.to || ""} on ${D.date || ""}, at ${money(o.price)} per adult.\n\nMy name:\nMy phone:\nAny notes:\n`;
+    return `mailto:${D.email || ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  document.getElementById("cards").innerHTML = D.options.map(o => {
+    const segs = o.segments || [];
+    const first = segs[0] || {}, last = segs[segs.length - 1] || {};
+    const badges = (o.badges || []).map(([t, c]) => `<span class="badge ${esc(c)}">${esc(t)}</span>`).join("");
+    return `<div class="card">
+      <div>
+        <div class="opt">${esc(o.label)} · ${esc(o.cabin)}</div>
+        <div class="badges">${badges}</div>
+        <div class="leg">${airMark(o)}
+          <div><div class="time">${esc(first.depTime)} → ${esc(last.arrTime)}</div><div class="air"><strong>${esc((o.airline || {}).code)}</strong> · ${esc((o.airline || {}).name)} · ${esc(o.stops)}</div></div>
+          <div class="air">${esc(o.duration)}</div>
+        </div>
+      </div>
+      <div class="price">
+        <div class="cur">${money(o.price)}</div>
+        <div class="per">per adult</div>
+        <a class="btn" href="${mailto(o)}">Request this flight by email</a>
+        <button class="btn ghost" data-det="${esc(o.label)}">View flight details</button>
+      </div>
+      <div class="details" id="det-${esc(o.label).replace(/\s+/g, "-")}">${detailsHtml(o)}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("cards").addEventListener("click", e => {
+    const d = e.target.dataset && e.target.dataset.det;
+    if (d) document.getElementById("det-" + d.replace(/\s+/g, "-")).classList.toggle("open");
+  });
+}
+</script>
+</body>
+</html>
