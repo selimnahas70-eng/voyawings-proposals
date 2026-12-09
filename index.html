@@ -691,7 +691,18 @@ function parseBookingPage(text){
   const first = options[0] && options[0].segments[0] ? options[0].segments[0].fromCode : "";
   const last = options[0] && options[0].segments.length ? options[0].segments[options[0].segments.length - 1].toCode : "";
   const dateText = options[0] && options[0].segments[0] ? options[0].segments[0].depDate : "";
-  return {options, first, last, dateText};
+  // the paste has no year: use the next year (this year or up to two years ahead) whose weekday matches
+  let year = null;
+  const dm = (dateText || "").match(/^(\w{3}) (\w{3}) (\d{1,2})$/);
+  if (dm){
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const now = new Date().getFullYear();
+    for (let y = now; y <= now + 2 && !year; y++){
+      const d = new Date(y, months.indexOf(dm[2]), Number(dm[3]));
+      if (d.toLocaleDateString("en-US", {weekday: "short"}) === dm[1]) year = y;
+    }
+  }
+  return {options, first, last, dateText, year};
 }
 function applyQuote(text){
   const r = /Total Fare \(Per Person\)|Total Flight Duration/i.test(text) ? parseBookingPage(text) : parseQuote(text);
@@ -700,7 +711,7 @@ function applyQuote(text){
   if (r.first && AP[r.first]){ S.fromCode = r.first; S.fromCity = AP[r.first][1]; $("fromCode").value = r.first; $("fromCity").value = S.fromCity; }
   if (r.last && AP[r.last]){ S.toCode = r.last; S.toCity = AP[r.last][1]; $("toCode").value = r.last; $("toCity").value = S.toCity; }
   if (r.dateText){
-    const year = S.dateIso ? S.dateIso.slice(0, 4) : new Date().getFullYear();
+    const year = r.year || (S.dateIso ? S.dateIso.slice(0, 4) : new Date().getFullYear());
     S.date = `${r.dateText}, ${year}`; S.dateIso = isoOf(S.date, year); $("date").value = S.date;
   }
   save(); renderOptions();
