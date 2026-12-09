@@ -253,7 +253,11 @@ function payload(){
       stops: o.stops || "", duration: o.duration || "", baggage: o.baggage || "", badges: parseBadges(o.badges),
       segments: (o.segments || []).map(s => ({fromCode: s.fromCode, fromName: s.fromName, toCode: s.toCode, toName: s.toName,
         depDate: s.depDate, depTime: s.depTime, arrDate: s.arrDate, arrTime: s.arrTime, flight: s.flight,
-        carrierName: s.carrierName || AIRLINES[o.code] || "", cabin: s.cabin || o.cabin, duration: s.duration, layover: s.layover, overnight: !!s.overnight}))
+        carrierName: s.carrierName || AIRLINES[o.code] || "", cabin: s.cabin || o.cabin, duration: s.duration, layover: s.layover, overnight: !!s.overnight})),
+      returnSegments: (o.returnSegments || []).map(s => ({fromCode: s.fromCode, fromName: s.fromName, toCode: s.toCode, toName: s.toName,
+        depDate: s.depDate, depTime: s.depTime, arrDate: s.arrDate, arrTime: s.arrTime, flight: s.flight,
+        carrierName: s.carrierName || AIRLINES[o.code] || "", cabin: s.cabin || o.cabin, duration: s.duration, layover: s.layover, overnight: !!s.overnight})),
+      returnStops: o.returnStops || "", returnDuration: o.returnDuration || ""
     }))
   };
 }
@@ -519,6 +523,7 @@ function parseQuote(text){
   const hm = headLine.match(/^(.*?)\s+to\s+(.*)$/i);
   const cleanCity = t => (t || "").replace(/\(.*?\)/g, "").split(",")[0].trim();
   const ROUTE = [allCodes[0] || (hm ? cityCode(cleanCity(hm[1])) : ""), allCodes[1] || (hm ? cityCode(cleanCity(hm[2])) : "")];
+  text = text.replace(/\r/g, "").replace(/[ \t]*(?=\bOption\s+\d+\s*:)/g, "\n").replace(/\n(?=Option\s+\d+\s*:)/g, "\n---\n");
   const blocks = text.split(/\n\s*-{3,}\s*\n/).map(b => b.trim()).filter(Boolean);
   const year = S.dateIso ? S.dateIso.slice(0, 4) : new Date().getFullYear();
   let dateText = "";
@@ -540,8 +545,9 @@ function parseQuote(text){
     const stopM = b.match(/(\d+)\s+stops?\s+(?:in|via)\s+(\p{L}+(?:\s\p{L}+)?)/iu);
     const stopCities = lays.length ? lays.map(l => l.city) : (stopM ? [stopM[2]] : []);
     const stopCount = /nonstop/i.test(b) ? 0 : (stopM ? Number(stopM[1]) : stopCities.length);
-    const n = Math.max(flights.length, stopCount + 1, codes.length - 1, 0);
-    const route = codes.length >= n + 1 ? codes : [ROUTE[0], ...stopCities.map(cityCode), ROUTE[1]].filter(Boolean);
+    const n = Math.max(flights.length, codes.length - 1, 0);
+    if (stopCount > 0 && flights.length < stopCount + 1) missing.push("stop legs (enter by hand)");
+    const route = codes.length >= n + 1 ? codes : (n === stopCities.length + 1 ? [ROUTE[0], ...stopCities.map(cityCode), ROUTE[1]] : [ROUTE[0], ROUTE[1]]).filter(Boolean);
     if (route.length < n + 1) missing.push("airports");
     if (!n) missing.push("flight legs");
     if (times.length < 2 * n) missing.push("some times");
@@ -554,7 +560,7 @@ function parseQuote(text){
     if (!airline) missing.push("airline");
     let stops = "";
     if (/nonstop/i.test(b)) stops = "Nonstop";
-    else if (n > 1) stops = `${n - 1} stop${n > 2 ? "s" : ""}` + (stopCities.length ? " · via " + stopCities.join(", ") : "");
+    else if (stopCount > 0) stops = `${stopCount} stop${stopCount > 1 ? "s" : ""}` + (stopCities.length ? " · via " + stopCities.join(", ") : "");
     const segments = [];
     const dayAfter = txt => {
       const m = (txt || "").match(/^(\w{3})\s+(\w{3})\s+(\d{1,2})$/);
@@ -592,8 +598,99 @@ function parseQuote(text){
   const last = options[0] && options[0].segments.length ? options[0].segments[options[0].segments.length - 1].toCode : "";
   return {options, first, last, dateText};
 }
+
+// ---- Reader for raw booking pages: each option has an outbound and a return journey ----
+const DATE_RE = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+([A-Z][a-z]{2})\s+(\d{1,2})$/;
+const TIME_RE = /^\d{1,2}:\d{2}\s?(AM|PM)$/i;
+const AIRPORT_RE = /^(.+?)\s*\(([A-Z]{3})\)$/;
+const TRAVEL_RE = /^Travel Time:\s*(.+)$/i;
+const CARRIER_RE = /^(.+?)\s*\(([A-Z0-9]{2})\s?(\d{1,4})\)\s*-\s*(.+?)(?:\s+-\s+\S+)?$/;
+const LAYOVER_RE = /^(.+?)\s+Layover at\s+(.+?)\s*$/i;
+const TOTAL_RE = /^Total Flight Duration\s+(.+?)\s*\|/i;
+function fmtDur(s){
+  const h = (s.match(/(\d+)\s*h/i) || [])[1], m = (s.match(/(\d+)\s*m/i) || [])[1];
+  return (h !== undefined ? h + "h " : "") + (m !== undefined ? String(m).padStart(2, "0") + "m" : "");
+}
+function fmtTime(t){ return t.replace(/\s+/g, "").toLowerCase().replace(/^0/, ""); }
+function stopText(legs){
+  if (legs.length <= 1) return "Nonstop";
+  return `${legs.length - 1} stop${legs.length > 2 ? "s" : ""} · via ` + legs.slice(1).map(l => AP[l.fromCode] ? AP[l.fromCode][1] : l.fromCode).join(", ");
+}
+function legsOf(pts){
+  const out = [];
+  for (let k = 0; k + 1 < pts.length; k += 2){
+    const d = pts[k], a = pts[k + 1];
+    out.push({
+      fromCode: d.code, fromName: AP[d.code] ? AP[d.code][0] : d.name,
+      toCode: a.code, toName: AP[a.code] ? AP[a.code][0] : a.name,
+      depDate: d.date, depTime: fmtTime(d.time), arrDate: a.date, arrTime: fmtTime(a.time),
+      flight: a.flight, carrierName: a.carrierName, cabin: (a.cabinRaw || "").replace(/\s*Class$/i, ""),
+      duration: d.travel ? fmtDur(d.travel) : "", layover: k > 0 ? pts[k - 1].layover : "",
+      overnight: a.date !== d.date
+    });
+  }
+  return out;
+}
+function parseBookingPage(text){
+  const sections = [];
+  let sec = null;
+  for (const raw of text.replace(/\r/g, "").split("\n")){
+    const l = raw.trim();
+    if (/^Option\s+\d+$/i.test(l)){ sec = {lines: []}; sections.push(sec); continue; }
+    if (!sec){ sec = {lines: []}; sections.push(sec); }
+    sec.lines.push(l);
+  }
+  const options = [];
+  for (const sc of sections){
+    const L = sc.lines.filter(x => x !== "");
+    const pts = [], journeys = [];
+    let jStart = 0, cur = null, price = 0, m;
+    for (let i = 0; i < L.length; i++){
+      const l = L[i];
+      const dm = l.match(DATE_RE);
+      if (dm && TIME_RE.test(L[i + 1] || "")){
+        cur = {date: `${dm[1]} ${dm[2]} ${dm[3]}`, time: L[i + 1], code: "", name: "", travel: "", flight: "", carrierName: "", cabinRaw: "", layover: ""};
+        pts.push(cur); i++;
+        if (L[i + 1] === "+1") i++;
+        continue;
+      }
+      if (l === "Total Fare (Per Person)" && /^\$/.test(L[i + 1] || "")){ price = Math.round(Number(L[i + 1].replace(/[$,]/g, "")) || 0); i++; continue; }
+      if (!cur) continue;
+      if (!cur.code && (m = l.match(AIRPORT_RE))){ cur.name = m[1]; cur.code = m[2]; continue; }
+      if ((m = l.match(TRAVEL_RE))){ cur.travel = m[1]; continue; }
+      if ((m = l.match(CARRIER_RE))){ cur.carrierName = m[1]; cur.flight = m[2] + " " + m[3]; cur.cabinRaw = m[4]; continue; }
+      if ((m = l.match(LAYOVER_RE))){
+        const code = (m[2].match(/([A-Z]{3})$/) || [])[1] || "";
+        cur.layover = `${fmtDur(m[1])} in ${code && AP[code] ? AP[code][1] : m[2]}`; continue;
+      }
+      if ((m = l.match(TOTAL_RE))){ journeys.push({points: pts.slice(jStart), total: fmtDur(m[1])}); jStart = pts.length; continue; }
+    }
+    if (!journeys.length) continue;
+    const outbound = legsOf(journeys[0].points);
+    const ret = journeys[1] ? legsOf(journeys[1].points) : [];
+    const cabinPt = journeys[0].points.find(p => p.cabinRaw);
+    const code = outbound[0] ? (outbound[0].flight || "").split(" ")[0] : "";
+    const missing = [];
+    if (!price) missing.push("price");
+    if (!code) missing.push("airline");
+    if (outbound.some(l => !l.depTime || !l.arrTime)) missing.push("some times");
+    missing.push("baggage");
+    options.push({
+      missing, label: "",
+      cabin: cabinPt ? cabinPt.cabinRaw.replace(/\s*Class$/i, "") : "Business",
+      code, price, cost: price, stops: stopText(outbound), duration: journeys[0].total,
+      baggage: "", badges: "", segments: outbound,
+      returnSegments: ret, returnStops: ret.length ? stopText(ret) : "", returnDuration: journeys[1] ? journeys[1].total : ""
+    });
+  }
+  options.forEach((o, i) => { o.label = "Option " + String.fromCharCode(65 + i); });
+  const first = options[0] && options[0].segments[0] ? options[0].segments[0].fromCode : "";
+  const last = options[0] && options[0].segments.length ? options[0].segments[options[0].segments.length - 1].toCode : "";
+  const dateText = options[0] && options[0].segments[0] ? options[0].segments[0].depDate : "";
+  return {options, first, last, dateText};
+}
 function applyQuote(text){
-  const r = parseQuote(text);
+  const r = /Total Fare \(Per Person\)|Total Flight Duration/i.test(text) ? parseBookingPage(text) : parseQuote(text);
   if (!r.options.length) return "Nothing found. Paste the options, and put a line of --- between two options.";
   S.options = r.options.map(({missing, ...o}) => o);
   if (r.first && AP[r.first]){ S.fromCode = r.first; S.fromCity = AP[r.first][1]; $("fromCode").value = r.first; $("fromCity").value = S.fromCity; }

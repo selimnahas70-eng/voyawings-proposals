@@ -111,21 +111,29 @@ if (!D || !Array.isArray(D.options)) {
     return `<img class="air-logo" src="logos/${encodeURIComponent(a.code || "")}.png" alt="${esc(a.name || a.code)}" onerror="this.outerHTML='<div class=&quot;air-mark&quot; title=&quot;${esc(a.name || a.code)}&quot;>${esc(a.code || "")}</div>'">`;
   }
 
-  function detailsHtml(o){
-    const legs = (o.segments || []).map((s, i) => {
+  function legsHtml(o, segs){
+    return segs.map((s, i) => {
       const lay = (i > 0 && s.layover) ? `<div class="layover">Layover · ${esc(s.layover)}</div>` : "";
+      const night = s.overnight && s.arrDate !== s.depDate;
       return lay + `<div class="legrow">
         <div class="when"><div class="muted">${esc(s.depDate)}</div><strong>${esc(s.depTime)}</strong><div>${esc(s.fromName)}</div></div>
-        <div class="mid"><div class="air">${esc(s.carrierName || (o.airline || {}).name || "")} · ${esc(s.flight)} · ${esc(s.cabin || o.cabin)}</div><div class="bar"></div><div class="air">${esc(s.duration)}${s.overnight ? " · overnight" : ""}</div></div>
+        <div class="mid"><div class="air">${esc(s.carrierName || (o.airline || {}).name || "")} · ${esc(s.flight)} · ${esc(s.cabin || o.cabin)}</div><div class="bar"></div><div class="air">${esc(s.duration)}${night ? " · overnight" : ""}</div></div>
         <div class="when"><div class="muted">${esc(s.arrDate)}</div><strong>${esc(s.arrTime)}</strong><div>${esc(s.toName)}</div></div>
       </div>`;
     }).join("");
+  }
+  function detailsHtml(o){
+    const sect = t => `<div class="muted" style="margin:12px 0 4px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:12px">${t}</div>`;
+    const hasReturn = (o.returnSegments || []).length > 0;
+    const legs = (hasReturn ? sect("Outbound") : "") + legsHtml(o, o.segments || []) +
+      (hasReturn ? sect("Return") + legsHtml(o, o.returnSegments) : "");
     const rk = D.risk || {};
     return `${legs}
       <div class="kvs">
         <div class="kv"><span>Cabin</span><span>${esc(o.cabin)}</span></div>
-        <div class="kv"><span>Total travel time</span><span>${esc(o.duration)}</span></div>
-        <div class="kv"><span>Stops</span><span>${esc(o.stops)}</span></div>
+        <div class="kv"><span>Outbound travel time</span><span>${esc(o.duration)}</span></div>
+        <div class="kv"><span>Outbound stops</span><span>${esc(o.stops)}</span></div>
+        ${hasReturn ? `<div class="kv"><span>Return travel time</span><span>${esc(o.returnDuration)}</span></div><div class="kv"><span>Return stops</span><span>${esc(o.returnStops)}</span></div>` : ""}
         <div class="kv"><span>Baggage</span><span>${esc(o.baggage)}</span></div>
         <div class="kv"><span>Price per adult</span><span>${money(o.price)} USD</span></div>
       </div>
@@ -150,6 +158,10 @@ if (!D || !Array.isArray(D.options)) {
           <div><div class="time">${esc(first.depTime)} → ${esc(last.arrTime)}</div><div class="route">${esc([first.fromCode, ...segs.map(s => s.toCode)].filter(Boolean).join(" → "))}</div><div class="air"><strong>${esc((o.airline || {}).code)}</strong> · ${esc((o.airline || {}).name)} · ${esc(o.stops)}</div></div>
           <div class="air">${esc(o.duration)}</div>
         </div>
+        ${(o.returnSegments || []).length ? (() => { const rs = o.returnSegments, rf = rs[0], rl = rs[rs.length - 1]; return `<div class="leg">
+          <div><div class="time">Return ${esc(rf.depTime)} → ${esc(rl.arrTime)}</div><div class="route">${esc([rf.fromCode, ...rs.map(x => x.toCode)].filter(Boolean).join(" → "))}</div><div class="air">${esc(o.returnStops || "")}</div></div>
+          <div class="air">${esc(o.returnDuration || "")}</div>
+        </div>`; })() : ""}
       </div>
       <div class="price">
         <div class="cur">${money(o.price)}</div>
