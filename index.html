@@ -3,118 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VoyaWings Admin – Proposal Links</title>
+<title>VoyaWings – Make a Proposal Link</title>
 <style>
   :root{--navy:#0f2c4a;--gold:#c9a35b;--cream:#f6f1e7;--line:#dfd7c6;--muted:#6b7385;--good:#1f7a4d;--bad:#b03a2e}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:#1a2332}
-  header{background:var(--navy);color:var(--cream);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  header h1{margin:0;font-family:Georgia,serif;font-weight:normal;font-size:22px;letter-spacing:.02em}
-  header span{font-size:13px;color:var(--gold)}
-  main{max-width:1000px;margin:0 auto;padding:18px 20px 60px}
-  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
-  h2{margin:0 0 12px;font-family:Georgia,serif;font-weight:normal;color:var(--navy);font-size:19px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  header{background:var(--navy);color:var(--cream);padding:16px 24px}
+  header h1{margin:0;font-family:Georgia,serif;font-weight:normal;font-size:22px}
+  main{max-width:860px;margin:0 auto;padding:16px 16px 60px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  h2{margin:0 0 10px;font-family:Georgia,serif;font-weight:normal;color:var(--navy);font-size:18px}
+  .step{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
   label{display:block;font-size:12px;color:var(--muted)}
-  input,select,textarea{width:100%;padding:8px 9px;border:1px solid #cfd6e4;border-radius:8px;font:inherit;font-size:14px;margin-top:3px;background:#fff}
-  textarea{min-height:56px}
-  .opt{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fdfbf6}
-  .opt-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
-  .opt-head strong{color:var(--navy)}
-  .seg{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
-  .seg-head{font-size:13px;color:var(--navy);font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
-  .margin{font-size:13px;margin-top:6px}
-  .pos{color:var(--good);font-weight:700} .neg{color:var(--bad);font-weight:700}
-  button{font:inherit;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:600}
-  .primary{background:var(--navy);color:var(--cream)}
+  input,select{width:100%;padding:9px;border:1px solid #cfd6e4;border-radius:8px;font:inherit;font-size:14px;margin-top:3px;background:#fff}
+  .opt{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fdfbf6}
+  .opt-title{font-family:Georgia,serif;font-size:17px;color:var(--navy);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .margin{font-size:13px;font-weight:700}
+  .pos{color:var(--good)} .neg{color:var(--bad)}
+  details{margin-top:10px}
+  summary{cursor:pointer;color:var(--navy);font-weight:600;font-size:14px;padding:6px 0}
+  .leg{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+  .leg-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+  button{font:inherit;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;font-weight:700}
+  .primary{background:var(--navy);color:var(--cream);font-size:16px;width:100%;padding:14px}
   .ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
-  .danger{background:#fff;color:var(--bad);border:1px solid #efc7c2}
-  .out{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:12px;word-break:break-all;font-size:13px;margin-top:10px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-  .muted{color:var(--muted);font-size:12px}
-  .check{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:6px}
+  .danger{background:#fff;color:var(--bad);border:1px solid #efc7c2;padding:6px 10px;font-size:13px}
+  .out{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:12px;word-break:break-all;font-size:13px;margin-top:12px;min-height:44px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .row button{flex:1}
+  .muted{color:var(--muted);font-size:12px;margin-top:8px}
+  .check{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:8px}
   .check input{width:auto;margin:0}
+  .sug{position:absolute;z-index:60;background:#fff;border:1px solid var(--line);border-radius:10px;max-height:240px;overflow-y:auto;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+  .sug[hidden]{display:none}
+  .sug-item{padding:9px 12px;font-size:14px;cursor:pointer;color:#1a2332}
+  .sug-item:hover,.sug-item.on{background:var(--cream)}
+  input[readonly]{cursor:pointer;background:#fff}
+  .cal{position:absolute;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;width:280px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+  .cal[hidden]{display:none}
+  .cal-head{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+  .cal-head select{flex:1;padding:6px;border:1px solid #cfd6e4;border-radius:8px;font:inherit;font-size:14px}
+  .cal-head button{padding:4px 10px;background:var(--cream);color:var(--navy);border:1px solid var(--line)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+  .cal-grid .dow{font-size:11px;color:var(--muted);padding:4px 0}
+  .cal-grid button{padding:7px 0;background:#fff;color:#1a2332;font-weight:500;border-radius:8px}
+  .cal-grid button:hover{background:var(--cream)}
+  .cal-grid button.sel{background:var(--navy);color:var(--cream)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chip{background:#fff;border:1px solid var(--line);color:var(--navy);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600}
 </style>
 </head>
 <body>
-<header>
-  <h1>VoyaWings Proposal Links</h1>
-  <span>Build a proposal, copy the link, email it.</span>
-</header>
+<header><h1>VoyaWings – Make a Proposal Link</h1></header>
 
 <main>
-  <section>
+
+  <div class="box">
+    <div class="step">Step 1</div>
     <h2>Trip</h2>
-    <div class="grid">
-      <div><label>From city</label><input id="fromCity"></div>
-      <div><label>From code</label><input id="fromCode"></div>
-      <div><label>To city</label><input id="toCity"></div>
-      <div><label>To code</label><input id="toCode"></div>
-      <div><label>Date (shown on the page)</label><input id="date"></div>
-      <div><label>Travelers</label><input id="passengers"></div>
+    <div class="fields">
+      <div><label>From city</label><input id="fromCity" autocomplete="off"></div>
+      <div><label>From code</label><input id="fromCode" autocomplete="off"></div>
+      <div><label>To city</label><input id="toCity" autocomplete="off"></div>
+      <div><label>To code</label><input id="toCode" autocomplete="off"></div>
+      <div><label>Date (click to open the calendar)</label><input id="date" readonly></div>
     </div>
-  </section>
+  </div>
 
-  <section>
-    <h2>Your contact (shown to clients)</h2>
-    <div class="grid">
-      <div><label>Email</label><input id="email"></div>
-      <div><label>Phone</label><input id="phone"></div>
-    </div>
-    <div class="grid" style="margin-top:10px">
-      <div><label>Box title</label><input id="riskTitle"></div>
-      <div style="grid-column:span 2"><label>Box text</label><textarea id="riskBody"></textarea></div>
-    </div>
-    <p class="muted">Only state policies you can honor.</p>
-  </section>
-
-  <section>
-    <h2>Options</h2>
+  <div class="box">
+    <div class="step">Step 2</div>
+    <h2>Flight options</h2>
     <div id="options"></div>
-    <div class="row"><button class="ghost" id="addOpt">+ Add option</button></div>
-  </section>
+    <div class="row"><button class="ghost" id="addOpt">+ Add an option</button></div>
+  </div>
 
-  <section>
-    <h2>Generate link</h2>
+  <div class="box">
+    <div class="step">Step 3</div>
+    <h2>Make the link</h2>
+    <button class="primary" id="gen">Create link</button>
     <div class="row">
-      <button class="primary" id="gen">Generate link</button>
       <button class="ghost" id="copy">Copy link</button>
-      <button class="ghost" id="open">Open preview</button>
+      <button class="ghost" id="open">Open it</button>
     </div>
-    <div class="out" id="link">Press "Generate link".</div>
-    <p class="muted">Anyone with this link can see the prices and flight details. Source costs are never included in the link.</p>
-  </section>
+    <div class="out" id="link">Your link will appear here.</div>
+    <p class="muted">Anyone with the link can see the prices and flight details. Your cost is never included.</p>
+  </div>
+
+  <details class="box">
+    <summary>Contact details and box text (set once)</summary>
+    <div class="fields" style="margin-top:10px">
+      <div><label>Email shown to clients</label><input id="email"></div>
+      <div><label>Phone shown to clients</label><input id="phone"></div>
+      <div><label>Box title</label><input id="riskTitle"></div>
+      <div style="grid-column:1/-1"><label>Box text</label><input id="riskBody"></div>
+    </div>
+  </details>
+
 </main>
 
 <script>
-const AIRLINES = {TP:"TAP Portugal", AY:"Finnair", AM:"AeroMexico", LO:"LOT Polish Airlines", UA:"United Airlines", AA:"American Airlines"};
-const KEY = "vw-admin-v1";
-
+const AIRLINES = {A3:"Aegean Airlines",AC:"Air Canada",CA:"Air China",NZ:"Air New Zealand",AI:"Air India",NH:"ANA All Nippon Airways",OZ:"Asiana Airlines",OS:"Austrian Airlines",AV:"Avianca",SN:"Brussels Airlines",CM:"Copa Airlines",OU:"Croatia Airlines",MS:"EgyptAir",ET:"Ethiopian Airlines",BR:"EVA Air",LO:"LOT Polish Airlines",LH:"Lufthansa",SQ:"Singapore Airlines",SA:"South African Airways",LX:"SWISS",TP:"TAP Air Portugal",TG:"Thai Airways",TK:"Turkish Airlines",UA:"United Airlines",SK:"SAS Scandinavian Airlines",ZH:"Shenzhen Airlines",AM:"AeroMexico",AR:"Aerolineas Argentinas",AF:"Air France",KL:"KLM",KE:"Korean Air",CI:"China Airlines",MU:"China Eastern",CZ:"China Southern",DL:"Delta Air Lines",GA:"Garuda Indonesia",SU:"Aeroflot",KQ:"Kenya Airways",ME:"Middle East Airlines",SV:"Saudia",RO:"TAROM",VN:"Vietnam Airlines",MF:"Xiamen Airlines",UX:"Air Europa",JU:"Air Serbia",AZ:"ITA Airways",AA:"American Airlines",BA:"British Airways",CX:"Cathay Pacific",AY:"Finnair",IB:"Iberia",JL:"Japan Airlines",QF:"Qantas",QR:"Qatar Airways",RJ:"Royal Jordanian",MH:"Malaysia Airlines",AS:"Alaska Airlines",LA:"LATAM Airlines"};
+const KEY = "vw-admin-v2";
 const SEG_BLANK = {fromCode:"", fromName:"", toCode:"", toName:"", depDate:"", depTime:"", arrDate:"", arrTime:"", flight:"", carrierName:"", cabin:"", duration:"", layover:"", overnight:false};
 
 const DEFAULT = {
-  fromCity:"Miami", fromCode:"MIA", toCity:"Madrid", toCode:"MAD", date:"Thu May 20, 2027", passengers:"1 traveler",
+  fromCity:"Miami", fromCode:"MIA", toCity:"Madrid", toCode:"MAD", date:"Thu May 20, 2027",
   email:"selim@voyawings.com", phone:"+1 888 622 2806",
   riskTitle:"Book with confidence",
   riskBody:"We confirm seat availability and the final price with you before you pay. Changes and cancellations follow the airline's fare rules, and we help you through each step.",
   options:[
-    {label:"Option A", cabin:"Business", code:"TP", name:"TAP Portugal", price:2867, cost:2867, stops:"1 stop · via Lisbon", duration:"13h 05m",
+    {label:"Option A", cabin:"Business", code:"TP", price:2867, cost:2867, stops:"1 stop · via Lisbon", duration:"13h 05m",
      baggage:"1 personal item · 1 cabin bag · 1 checked bag", badges:"Expert's choice*, Business",
      segments:[
        {fromCode:"MIA", fromName:"Miami International", toCode:"LIS", toName:"Lisbon Portela", depDate:"Thu May 20", depTime:"12:05am", arrDate:"Thu May 20", arrTime:"1:30pm", flight:"TP 226", carrierName:"TAP Portugal", cabin:"Business", duration:"8h 25m", layover:"", overnight:false},
-       {fromCode:"LIS", fromName:"Lisbon Portela", toCode:"MAD", toName:"Adolfo Suárez Madrid–Barajas", depDate:"Thu May 20", depTime:"4:50pm", arrDate:"Thu May 20", arrTime:"7:10pm", flight:"TP 1018", carrierName:"TAP Portugal", cabin:"Business", duration:"1h 20m", layover:"3h 20m in Lisbon", overnight:false}
-     ]},
-    {label:"Option B", cabin:"Premium Economy", code:"AY", name:"Finnair", price:1701, cost:1701, stops:"Nonstop", duration:"8h 50m",
+       {fromCode:"LIS", fromName:"Lisbon Portela", toCode:"MAD", toName:"Adolfo Suárez Madrid–Barajas", depDate:"Thu May 20", depTime:"4:50pm", arrDate:"Thu May 20", arrTime:"7:10pm", flight:"TP 1018", carrierName:"TAP Portugal", cabin:"Business", duration:"1h 20m", layover:"3h 20m in Lisbon", overnight:false}]},
+    {label:"Option B", cabin:"Premium Economy", code:"AY", price:1701, cost:1701, stops:"Nonstop", duration:"8h 50m",
      baggage:"1 personal item · 1 cabin bag · 1 checked bag", badges:"Nonstop*, Fastest option",
      segments:[
-       {fromCode:"MIA", fromName:"Miami International", toCode:"MAD", toName:"Adolfo Suárez Madrid–Barajas", depDate:"Thu May 20", depTime:"5:00pm", arrDate:"Fri May 21", arrTime:"7:50am", flight:"AY 5646", carrierName:"Finnair", cabin:"Premium Economy", duration:"8h 50m", layover:"", overnight:true}
-     ]},
-    {label:"Option C", cabin:"Premium Economy", code:"AM", name:"AeroMexico", price:999, cost:999, stops:"1 stop · via Mexico City", duration:"16h 03m",
+       {fromCode:"MIA", fromName:"Miami International", toCode:"MAD", toName:"Adolfo Suárez Madrid–Barajas", depDate:"Thu May 20", depTime:"5:00pm", arrDate:"Fri May 21", arrTime:"7:50am", flight:"AY 5646", carrierName:"Finnair", cabin:"Premium Economy", duration:"8h 50m", layover:"", overnight:true}]},
+    {label:"Option C", cabin:"Premium Economy", code:"AM", price:999, cost:999, stops:"1 stop · via Mexico City", duration:"16h 03m",
      baggage:"1 personal item · 1 cabin bag · no checked bag", badges:"Best value*",
      segments:[
        {fromCode:"MIA", fromName:"Miami International", toCode:"MEX", toName:"Mexico City International", depDate:"Thu May 20", depTime:"6:27pm", arrDate:"Thu May 20", arrTime:"8:15pm", flight:"AM 421", carrierName:"AeroMexico", cabin:"Premium Economy", duration:"3h 48m", layover:"", overnight:false},
-       {fromCode:"MEX", fromName:"Mexico City International", toCode:"MAD", toName:"Adolfo Suárez Madrid–Barajas", depDate:"Thu May 20", depTime:"9:40pm", arrDate:"Fri May 21", arrTime:"4:30pm", flight:"AM 21", carrierName:"AeroMexico", cabin:"Premium Economy", duration:"10h 50m", layover:"1h 25m in Mexico City", overnight:true}
-     ]}
+       {fromCode:"MEX", fromName:"Mexico City International", toCode:"MAD", toName:"Adolfo Suárez Madrid–Barajas", depDate:"Thu May 20", depTime:"9:40pm", arrDate:"Fri May 21", arrTime:"4:30pm", flight:"AM 21", carrierName:"AeroMexico", cabin:"Premium Economy", duration:"10h 50m", layover:"1h 25m in Mexico City", overnight:true}]}
   ]
 };
 
@@ -126,57 +138,58 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
 
-const TOP = ["fromCity","fromCode","toCity","toCode","date","passengers","email","phone","riskTitle","riskBody"];
-TOP.forEach(k => { $(k).value = S[k] ?? ""; $(k).addEventListener("input", () => { S[k] = $(k).value; save(); }); });
+["fromCity","fromCode","toCity","toCode","email","phone","riskTitle","riskBody"].forEach(k => {
+  $(k).value = S[k] ?? "";
+  $(k).addEventListener("input", () => { S[k] = $(k).value; save(); });
+});
 
-function segHtml(o, oi, si, s){
-  return `<div class="seg">
-    <div class="seg-head"><span>Leg ${si + 1}</span><button class="danger" data-rmseg="${oi}:${si}">Remove leg</button></div>
-    <div class="grid">
-      <div><label>From code</label><input data-o="${oi}" data-s="${si}" data-f="fromCode" value="${esc(s.fromCode)}"></div>
-      <div><label>From airport name</label><input data-o="${oi}" data-s="${si}" data-f="fromName" value="${esc(s.fromName)}"></div>
-      <div><label>To code</label><input data-o="${oi}" data-s="${si}" data-f="toCode" value="${esc(s.toCode)}"></div>
-      <div><label>To airport name</label><input data-o="${oi}" data-s="${si}" data-f="toName" value="${esc(s.toName)}"></div>
-      <div><label>Departure date</label><input data-o="${oi}" data-s="${si}" data-f="depDate" value="${esc(s.depDate)}"></div>
-      <div><label>Departure time</label><input data-o="${oi}" data-s="${si}" data-f="depTime" value="${esc(s.depTime)}"></div>
-      <div><label>Arrival date</label><input data-o="${oi}" data-s="${si}" data-f="arrDate" value="${esc(s.arrDate)}"></div>
-      <div><label>Arrival time</label><input data-o="${oi}" data-s="${si}" data-f="arrTime" value="${esc(s.arrTime)}"></div>
-      <div><label>Flight number</label><input data-o="${oi}" data-s="${si}" data-f="flight" value="${esc(s.flight)}"></div>
-      <div><label>Leg duration</label><input data-o="${oi}" data-s="${si}" data-f="duration" value="${esc(s.duration)}"></div>
-      <div><label>Layover after this leg (optional)</label><input data-o="${oi}" data-s="${si}" data-f="layover" value="${esc(s.layover)}"></div>
-      <div><label class="check"><input type="checkbox" data-o="${oi}" data-s="${si}" data-f="overnight" ${s.overnight ? "checked" : ""}> Overnight flight</label></div>
+function legHtml(oi, si, s){
+  const f = (name, label, val) => `<div><label>${label}</label><input data-o="${oi}" data-s="${si}" data-f="${name}" value="${esc(val)}"></div>`;
+  const dateF = (name, label) => `<div><label>${label}</label><input readonly data-cal="1" data-o="${oi}" data-s="${si}" data-f="${name}" value="${esc(s[name] || "")}"></div>`;
+  return `<div class="leg">
+    <div class="leg-title">Leg ${si + 1} <button class="danger" data-rmseg="${oi}:${si}">Remove</button></div>
+    <div class="fields">
+      ${f("fromCode","From code",s.fromCode)}${f("toCode","To code",s.toCode)}
+      ${f("depTime","Departs (time)",s.depTime)}${dateF("depDate","Departs (date)")}
+      ${f("arrTime","Arrives (time)",s.arrTime)}${dateF("arrDate","Arrives (date)")}
+      ${f("flight","Flight number",s.flight)}${f("duration","Leg duration",s.duration)}
+      ${f("fromName","From airport name",s.fromName)}${f("toName","To airport name",s.toName)}
+      ${f("layover","Layover after this leg",s.layover)}
     </div>
+    <label class="check"><input type="checkbox" data-o="${oi}" data-s="${si}" data-f="overnight" ${s.overnight ? "checked" : ""}> Overnight flight</label>
   </div>`;
 }
 
 function optHtml(o, oi){
-  const codeOpts = Object.keys(AIRLINES).map(c => `<option value="${c}" ${o.code === c ? "selected" : ""}>${c} · ${esc(AIRLINES[c])}</option>`).join("");
+  const codes = Object.keys(AIRLINES).map(c => `<option value="${c}" ${o.code === c ? "selected" : ""}>${c} – ${AIRLINES[c]}</option>`).join("");
   const m = (Number(o.price) || 0) - (Number(o.cost) || 0);
   return `<div class="opt">
-    <div class="opt-head"><strong>${esc(o.label)}</strong><button class="danger" data-rmopt="${oi}">Remove option</button></div>
-    <div class="grid">
-      <div><label>Label</label><input data-o="${oi}" data-f="label" value="${esc(o.label)}"></div>
-      <div><label>Cabin</label><select data-o="${oi}" data-f="cabin">
-        ${["Business","Premium Economy","Economy"].map(c => `<option ${o.cabin === c ? "selected" : ""}>${c}</option>`).join("")}
-      </select></div>
-      <div><label>Airline</label><select data-o="${oi}" data-f="code">${codeOpts}</select></div>
-      <div><label>Airline name (shown)</label><input data-o="${oi}" data-f="name" value="${esc(o.name)}"></div>
+    <div class="opt-title"><span>${esc(o.label)}</span><button class="danger" data-rmopt="${oi}">Remove option</button></div>
+    <div class="fields">
+      <div><label>Cabin</label><select data-o="${oi}" data-f="cabin">${["First","Business","Premium Economy","Economy"].map(c => `<option ${o.cabin === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      <div><label>Airline (type a code or name)</label><input autocomplete="off" data-o="${oi}" data-f="code" value="${esc(o.code)}"></div>
       <div><label>Price per adult (client sees)</label><input type="number" min="0" data-o="${oi}" data-f="price" value="${esc(o.price)}"></div>
-      <div><label>Your cost (private, not in link)</label><input type="number" min="0" data-o="${oi}" data-f="cost" value="${esc(o.cost)}"></div>
-      <div><label>Stops</label><input data-o="${oi}" data-f="stops" value="${esc(o.stops)}"></div>
-      <div><label>Total travel time</label><input data-o="${oi}" data-f="duration" value="${esc(o.duration)}"></div>
-      <div style="grid-column:span 2"><label>Baggage</label><input data-o="${oi}" data-f="baggage" value="${esc(o.baggage)}"></div>
-      <div style="grid-column:span 2"><label>Badges (comma separated; add * for gold)</label><input data-o="${oi}" data-f="badges" value="${esc(o.badges)}"></div>
+      <div><label>Your cost (private)</label><input type="number" min="0" data-o="${oi}" data-f="cost" value="${esc(o.cost)}"></div>
     </div>
-    <div class="margin ${m >= 0 ? "pos" : "neg"}">Your margin: ${money(m)} (not shown to clients)</div>
-    ${(o.segments || []).map((s, si) => segHtml(o, oi, si, s)).join("")}
-    <div class="row"><button class="ghost" data-addseg="${oi}">+ Add leg</button></div>
+    <div class="margin ${m >= 0 ? "pos" : "neg"}">Your margin: ${money(m)}</div>
+    <details>
+      <summary>More details (stops, baggage, badges)</summary>
+      <div class="fields" style="margin-top:8px">
+        <div><label>Stops</label><input data-o="${oi}" data-f="stops" value="${esc(o.stops)}"></div>
+        <div><label>Total travel time</label><input data-o="${oi}" data-f="duration" value="${esc(o.duration)}"></div>
+        <div style="grid-column:1/-1"><label>Baggage</label><input data-o="${oi}" data-f="baggage" value="${esc(o.baggage)}"></div>
+        <div style="grid-column:1/-1"><label>Badges (comma separated, * = gold)</label><input data-o="${oi}" data-f="badges" value="${esc(o.badges)}"></div>
+      </div>
+    </details>
+    <details>
+      <summary>Flight legs (times and airports)</summary>
+      ${(o.segments || []).map((s, si) => legHtml(oi, si, s)).join("")}
+      <div class="row"><button class="ghost" data-addseg="${oi}">+ Add a leg</button></div>
+    </details>
   </div>`;
 }
 
-function renderOptions(){
-  $("options").innerHTML = S.options.map((o, i) => optHtml(o, i)).join("");
-}
+function renderOptions(){ $("options").innerHTML = S.options.map((o, i) => optHtml(o, i)).join(""); attachLists(); }
 
 function parseBadges(text){
   return String(text || "").split(",").map(t => t.trim()).filter(Boolean).map(t => t.endsWith("*") ? [t.slice(0, -1).trim(), "gold"] : [t, ""]);
@@ -185,14 +198,14 @@ function parseBadges(text){
 function payload(){
   return {
     route: {from: S.fromCity, fromCode: S.fromCode, to: S.toCity, toCode: S.toCode},
-    date: S.date, passengers: S.passengers, email: S.email, phone: S.phone,
+    date: S.date, passengers: "1 traveler", email: S.email, phone: S.phone,
     risk: {title: S.riskTitle, body: S.riskBody},
     options: S.options.map(o => ({
-      label: o.label, cabin: o.cabin, airline: {code: o.code, name: o.name}, price: Number(o.price) || 0,
-      stops: o.stops, duration: o.duration, baggage: o.baggage, badges: parseBadges(o.badges),
+      label: o.label, cabin: o.cabin, airline: {code: o.code, name: AIRLINES[o.code] || o.code}, price: Number(o.price) || 0,
+      stops: o.stops || "", duration: o.duration || "", baggage: o.baggage || "", badges: parseBadges(o.badges),
       segments: (o.segments || []).map(s => ({fromCode: s.fromCode, fromName: s.fromName, toCode: s.toCode, toName: s.toName,
         depDate: s.depDate, depTime: s.depTime, arrDate: s.arrDate, arrTime: s.arrTime, flight: s.flight,
-        carrierName: s.carrierName, cabin: s.cabin, duration: s.duration, layover: s.layover, overnight: !!s.overnight}))
+        carrierName: s.carrierName || AIRLINES[o.code] || "", cabin: s.cabin || o.cabin, duration: s.duration, layover: s.layover, overnight: !!s.overnight}))
     }))
   };
 }
@@ -202,42 +215,232 @@ function b64url(text){
   let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-
-function linkUrl(){
-  const base = new URL("proposal.html", location.href).href;
-  return base + "?d=" + b64url(JSON.stringify(payload()));
-}
+function linkUrl(){ return new URL("proposal.html", location.href).href + "?d=" + b64url(JSON.stringify(payload())); }
 
 $("gen").onclick = () => { $("link").textContent = linkUrl(); };
 $("copy").onclick = async () => {
   const url = linkUrl(); $("link").textContent = url;
-  try { await navigator.clipboard.writeText(url); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy link", 1500); }
-  catch(e){ $("copy").textContent = "Select and copy the link"; }
+  try { await navigator.clipboard.writeText(url); $("copy").textContent = "Copied!"; setTimeout(() => $("copy").textContent = "Copy link", 1500); }
+  catch(e){ $("copy").textContent = "Select the link and copy"; }
 };
 $("open").onclick = () => window.open(linkUrl(), "_blank", "noopener");
 
 $("addOpt").onclick = () => {
-  S.options.push({label:"Option " + String.fromCharCode(65 + S.options.length), cabin:"Business", code:"TP", name:"TAP Portugal", price:0, cost:0, stops:"", duration:"", baggage:"", badges:"", segments:[JSON.parse(JSON.stringify(SEG_BLANK))]});
+  const n = S.options.length;
+  S.options.push({label:"Option " + String.fromCharCode(65 + n), cabin:"Business", code:"TP", price:0, cost:0, stops:"", duration:"", baggage:"", badges:"", segments:[JSON.parse(JSON.stringify(SEG_BLANK))]});
   save(); renderOptions();
 };
 
 $("options").addEventListener("click", e => {
-  const rm = e.target.dataset.rmopt, addSeg = e.target.dataset.addseg, rmSeg = e.target.dataset.rmseg;
-  if (rm !== undefined) { S.options.splice(+rm, 1); }
-  if (addSeg !== undefined) { S.options[+addSeg].segments.push(JSON.parse(JSON.stringify(SEG_BLANK))); }
-  if (rmSeg !== undefined) { const [oi, si] = rmSeg.split(":").map(Number); S.options[oi].segments.splice(si, 1); }
-  if (rm !== undefined || addSeg !== undefined || rmSeg !== undefined){ save(); renderOptions(); }
+  const d = e.target.dataset;
+  if (d.rmopt !== undefined){ S.options.splice(+d.rmopt, 1); }
+  else if (d.addseg !== undefined){ S.options[+d.addseg].segments.push(JSON.parse(JSON.stringify(SEG_BLANK))); }
+  else if (d.rmseg !== undefined){ const [oi, si] = d.rmseg.split(":").map(Number); S.options[oi].segments.splice(si, 1); }
+  else return;
+  save(); renderOptions();
 });
 
 $("options").addEventListener("input", e => {
   const t = e.target; if (t.dataset.o === undefined) return;
+  if (t.dataset.f === "code") return;
   const o = S.options[+t.dataset.o];
+  if (t.type === "date"){
+    const sg = o.segments[+t.dataset.s];
+    sg[t.dataset.f] = t.value ? fmtDate(parseIso(t.value), false) : "";
+    sg[t.dataset.f + "Iso"] = t.value; save(); return;
+  }
   const val = t.type === "checkbox" ? t.checked : t.value;
-  if (t.dataset.s !== undefined) { o.segments[+t.dataset.s][t.dataset.f] = val; }
-  else { o[t.dataset.f] = val; if (t.dataset.f === "code") { o.name = AIRLINES[val]; } }
+  if (t.dataset.s !== undefined) o.segments[+t.dataset.s][t.dataset.f] = val;
+  else o[t.dataset.f] = val;
   save();
-  if (t.dataset.f === "code") renderOptions();
-  if (t.dataset.f === "price" || t.dataset.f === "cost") renderOptions();
+});
+
+$("options").addEventListener("change", e => {
+  const t = e.target; if (t.dataset.f !== "code" || t.dataset.o === undefined) return;
+  const o = S.options[+t.dataset.o], typed = t.value.trim(), low = typed.toLowerCase();
+  const codes = Object.keys(AIRLINES);
+  const code = codes.find(c => c === typed.toUpperCase())
+    || codes.find(c => AIRLINES[c].toLowerCase() === low || (c + " – " + AIRLINES[c]).toLowerCase() === low)
+    || codes.find(c => AIRLINES[c].toLowerCase().startsWith(low));
+  if (code){ o.code = code; save(); renderOptions(); }
+  else { t.value = o.code; }
+});
+
+// ---- Suggestions: airports, times, dates ----
+const AP = {MIA:["Miami International","Miami"],MAD:["Adolfo Suárez Madrid–Barajas","Madrid"],LIS:["Lisbon Portela","Lisbon"],MEX:["Mexico City International","Mexico City"],JFK:["John F. Kennedy International","New York"],EWR:["Newark Liberty International","New York"],LAX:["Los Angeles International","Los Angeles"],ORD:["Chicago O'Hare International","Chicago"],ATL:["Atlanta Hartsfield-Jackson","Atlanta"],DFW:["Dallas/Fort Worth International","Dallas"],IAD:["Washington Dulles International","Washington"],BOS:["Boston Logan International","Boston"],SFO:["San Francisco International","San Francisco"],YYZ:["Toronto Pearson","Toronto"],YUL:["Montréal–Trudeau","Montreal"],BCN:["Barcelona El Prat","Barcelona"],CDG:["Paris Charles de Gaulle","Paris"],FCO:["Rome Fiumicino","Rome"],FRA:["Frankfurt Airport","Frankfurt"],MUC:["Munich Airport","Munich"],LHR:["London Heathrow","London"],AMS:["Amsterdam Schiphol","Amsterdam"],ZRH:["Zurich Airport","Zurich"],VIE:["Vienna International","Vienna"],WAW:["Warsaw Chopin","Warsaw"],KRK:["Kraków John Paul II","Kraków"],IST:["Istanbul Airport","Istanbul"],DXB:["Dubai International","Dubai"],DOH:["Hamad International","Doha"],SIN:["Singapore Changi","Singapore"],HND:["Tokyo Haneda","Tokyo"],NRT:["Tokyo Narita","Tokyo"],HKG:["Hong Kong International","Hong Kong"],BKK:["Suvarnabhumi","Bangkok"],GRU:["São Paulo Guarulhos","São Paulo"],EZE:["Buenos Aires Ezeiza","Buenos Aires"],BOG:["El Dorado International","Bogotá"],LIM:["Jorge Chávez International","Lima"],SCL:["Santiago International","Santiago"],CUN:["Cancún International","Cancún"],CAI:["Cairo International","Cairo"],NBO:["Jomo Kenyatta International","Nairobi"],JNB:["O.R. Tambo International","Johannesburg"],SYD:["Sydney Kingsford Smith","Sydney"],DEL:["Indira Gandhi International","Delhi"],BOM:["Chhatrapati Shivaji Maharaj","Mumbai"]};
+
+function mkList(id, items){
+  let d = document.getElementById(id);
+  if (!d){ d = document.createElement("datalist"); d.id = id; document.body.appendChild(d); }
+  d.innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+}
+const fmtDate = (d, year) => d.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", year: year ? "numeric" : undefined}).replace(/^(\w+),\s/, "$1 ");
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+
+mkList("apList", Object.keys(AP).map(c => [c, c + " – " + AP[c][0] + ", " + AP[c][1]]));
+const times = [];
+for (let h = 0; h < 24; h++) for (const m of [0, 15, 30, 45]){
+  const t = `${h % 12 || 12}:${String(m).padStart(2, "0")}${h < 12 ? "am" : "pm"}`; times.push([t, t]);
+}
+mkList("timeList", times);
+mkList("alList", Object.keys(AIRLINES).map(c => [c, c + " – " + AIRLINES[c]]));
+mkList("cityList", [...new Set(Object.values(AP).map(v => v[1]))].map(c => [c, c]));
+mkList("apNameList", Object.values(AP).map(v => [v[0], v[0] + " (" + v[1] + ")"]));
+function localIso(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function parseIso(v){ const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); }
+function isoOf(text, year){
+  const d = new Date(String(text || "").replace(/^\w+\s/, "") + (/\d{4}/.test(text || "") ? "" : " " + year));
+  return isNaN(d) ? "" : localIso(d);
+}
+function curYear(){ return S.dateIso ? S.dateIso.slice(0, 4) : new Date().getFullYear(); }
+function segIso(s, name){ return s[name + "Iso"] || isoOf(s[name], curYear()); }
+if (!S.dateIso) S.dateIso = isoOf(S.date, new Date().getFullYear());
+$("date").value = S.date;
+$("date").addEventListener("click", () => openCal($("date"), S.dateIso, iso => { S.dateIso = iso; S.date = fmtDate(parseIso(iso), true); $("date").value = S.date; save(); }));
+
+const calPop = document.createElement("div");
+calPop.className = "cal"; calPop.hidden = true; document.body.appendChild(calPop);
+let calTarget = null, calView = new Date(), calSel = "", calPick = null;
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function openCal(input, iso, onPick){
+  calTarget = input; calSel = iso || ""; calPick = onPick;
+  const base = iso ? parseIso(iso) : new Date();
+  calView = new Date(base.getFullYear(), base.getMonth(), 1);
+  const r = input.getBoundingClientRect();
+  calPop.style.top = (window.scrollY + r.bottom + 4) + "px";
+  calPop.style.left = (window.scrollX + r.left) + "px";
+  calPop.hidden = false; drawCal();
+}
+function drawCal(){
+  const y = calView.getFullYear(), m = calView.getMonth(), nowY = new Date().getFullYear();
+  const years = []; for (let yy = nowY - 1; yy <= nowY + 3; yy++) years.push(yy);
+  if (!years.includes(y)) years.push(y);
+  years.sort((a, b) => a - b);
+  let cells = "";
+  for (let i = 0; i < new Date(y, m, 1).getDay(); i++) cells += "<span></span>";
+  const n = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= n; d++){
+    const iso = localIso(new Date(y, m, d));
+    cells += `<button type="button" class="${iso === calSel ? "sel" : ""}" data-iso="${iso}">${d}</button>`;
+  }
+  calPop.innerHTML = `<div class="cal-head"><button type="button" data-nav="-1">‹</button>`
+    + `<select data-m>${MONTHS.map((t, i) => `<option value="${i}" ${i === m ? "selected" : ""}>${t}</option>`).join("")}</select>`
+    + `<select data-y>${years.map(yy => `<option ${yy === y ? "selected" : ""}>${yy}</option>`).join("")}</select>`
+    + `<button type="button" data-nav="1">›</button></div>`
+    + `<div class="cal-grid">${["Su","Mo","Tu","We","Th","Fr","Sa"].map(w => `<span class="dow">${w}</span>`).join("")}${cells}</div>`;
+}
+calPop.addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.nav !== undefined){ calView = new Date(calView.getFullYear(), calView.getMonth() + Number(t.dataset.nav), 1); drawCal(); return; }
+  if (t.dataset.iso !== undefined){ calPop.hidden = true; calPick(t.dataset.iso); }
+});
+calPop.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.m !== undefined) calView = new Date(calView.getFullYear(), Number(t.value), 1);
+  if (t.dataset.y !== undefined) calView = new Date(Number(t.value), calView.getMonth(), 1);
+  drawCal();
+});
+document.addEventListener("mousedown", e => {
+  if (!calPop.hidden && !calPop.contains(e.target) && e.target !== calTarget) calPop.hidden = true;
+});
+$("options").addEventListener("click", e => {
+  const t = e.target;
+  if (!t.dataset || t.dataset.cal === undefined) return;
+  const sg = S.options[+t.dataset.o].segments[+t.dataset.s], f = t.dataset.f;
+  openCal(t, segIso(sg, f), iso => { sg[f + "Iso"] = iso; sg[f] = fmtDate(parseIso(iso), false); t.value = sg[f]; save(); });
+});
+
+function attachLists(){}
+
+// When an airport code is typed or picked, fill in the city or airport name
+document.addEventListener("input", e => {
+  const t = e.target; if (t.tagName !== "INPUT") return;
+  const code = t.value.trim().toUpperCase(); const ap = AP[code]; if (!ap) return;
+  if (t.id === "fromCode"){ S.fromCode = code; S.fromCity = ap[1]; $("fromCity").value = ap[1]; }
+  else if (t.id === "toCode"){ S.toCode = code; S.toCity = ap[1]; $("toCity").value = ap[1]; }
+  else if (t.dataset.f === "fromCode" || t.dataset.f === "toCode"){
+    const from = t.dataset.f === "fromCode", oi = t.dataset.o, si = t.dataset.s;
+    const seg = S.options[+oi].segments[+si];
+    seg[t.dataset.f] = code; seg[from ? "fromName" : "toName"] = ap[0];
+    const nameField = document.querySelector(`input[data-o="${oi}"][data-s="${si}"][data-f="${from ? "fromName" : "toName"}"]`);
+    if (nameField) nameField.value = ap[0];
+  } else return;
+  save();
+});
+
+// ---- Typing suggestions (our own list, opens as you type) ----
+const SUG = {
+  cities: [...new Set(Object.values(AP).map(v => v[1]))].sort().map(c => ({v: c, t: c})),
+  airports: Object.keys(AP).map(c => ({v: c, t: c + " – " + AP[c][0] + ", " + AP[c][1]})),
+  airlines: Object.keys(AIRLINES).map(c => ({v: c, t: c + " – " + AIRLINES[c]})),
+  names: Object.values(AP).map(v => ({v: v[0], t: v[0] + " (" + v[1] + ")"})),
+  times: times.map(([v]) => ({v, t: v}))
+};
+function sugFor(el){
+  if (el.id === "fromCity" || el.id === "toCity") return SUG.cities;
+  if (el.id === "fromCode" || el.id === "toCode" || el.dataset.f === "fromCode" || el.dataset.f === "toCode") return SUG.airports;
+  if (el.dataset.f === "code" && el.dataset.o !== undefined) return SUG.airlines;
+  if (el.dataset.f === "fromName" || el.dataset.f === "toName") return SUG.names;
+  if (el.dataset.f === "depTime" || el.dataset.f === "arrTime") return SUG.times;
+  return null;
+}
+const sugBox = document.createElement("div");
+sugBox.className = "sug"; sugBox.hidden = true; document.body.appendChild(sugBox);
+let sugInput = null, sugItems = [], sugIdx = -1, sugSuppress = false;
+function showSug(el){
+  const list = sugFor(el);
+  if (!list){ sugBox.hidden = true; return; }
+  const q = el.value.trim().toLowerCase();
+  const first = [], rest = [];
+  for (const it of list){
+    const v = it.v.toLowerCase(), t = it.t.toLowerCase();
+    if (!q || v.startsWith(q) || t.startsWith(q)) first.push(it);
+    else if (t.includes(q)) rest.push(it);
+  }
+  sugItems = first.concat(rest).slice(0, 80); sugIdx = -1; sugInput = el;
+  if (!sugItems.length){ sugBox.hidden = true; return; }
+  sugBox.innerHTML = sugItems.map((it, i) => `<div class="sug-item" data-i="${i}">${esc(it.t)}</div>`).join("");
+  const r = el.getBoundingClientRect();
+  sugBox.style.left = (window.scrollX + r.left) + "px";
+  sugBox.style.top = (window.scrollY + r.bottom + 2) + "px";
+  sugBox.style.width = Math.max(r.width, 260) + "px";
+  sugBox.hidden = false;
+}
+function pick(i){
+  const el = sugInput, it = sugItems[i]; if (!el || !it) return;
+  sugSuppress = true; sugBox.hidden = true;
+  el.value = it.v;
+  el.dispatchEvent(new Event("input", {bubbles: true}));
+  el.dispatchEvent(new Event("change", {bubbles: true}));
+  sugSuppress = false;
+}
+function markSug(){
+  const items = sugBox.querySelectorAll(".sug-item");
+  items.forEach((d, i) => d.classList.toggle("on", i === sugIdx));
+  if (sugIdx >= 0 && items[sugIdx]) items[sugIdx].scrollIntoView({block: "nearest"});
+}
+sugBox.addEventListener("mousedown", e => {
+  const i = e.target.dataset.i;
+  if (i !== undefined){ e.preventDefault(); pick(+i); }
+});
+document.addEventListener("focusin", e => {
+  if (e.target.tagName === "INPUT" && sugFor(e.target)) showSug(e.target);
+});
+document.addEventListener("input", e => {
+  if (sugSuppress || e.target.tagName !== "INPUT" || !sugFor(e.target)) return;
+  showSug(e.target);
+});
+document.addEventListener("focusout", e => {
+  if (e.target === sugInput) setTimeout(() => { if (document.activeElement !== sugInput) sugBox.hidden = true; }, 150);
+});
+document.addEventListener("keydown", e => {
+  if (sugBox.hidden || !sugItems.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+    e.preventDefault();
+    sugIdx = (sugIdx + (e.key === "ArrowDown" ? 1 : -1) + sugItems.length) % sugItems.length;
+    markSug();
+  } else if (e.key === "Enter" && sugIdx >= 0){ e.preventDefault(); pick(sugIdx); }
+  else if (e.key === "Escape"){ sugBox.hidden = true; }
 });
 
 renderOptions();
