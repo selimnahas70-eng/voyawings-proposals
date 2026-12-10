@@ -270,19 +270,25 @@ function b64url(text){
 function linkUrl(){ return new URL("proposal.html", location.href).href + "?d=" + b64url(JSON.stringify(payload())); }
 
 async function finalLink(){
-  // short link through the Worker (the long link is too long to open); falls back to the long link
+  // always a short link through the Worker; the long link is too long to open, so it is never shown
   const long = linkUrl();
-  if (WORKER.startsWith("__")) return long;
+  if (WORKER.startsWith("__")) throw new Error("The link service address is not set in this page.");
+  let j = {};
   try {
     const r = await fetch(WORKER + "/shorten", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({d: long.split("?d=")[1]})});
-    const j = await r.json(); return j.url || long;
-  } catch(e){ return long; }
+    j = await r.json().catch(() => ({}));
+    if (r.ok && j.url) return j.url;
+  } catch(e){}
+  throw new Error("Short link could not be made. Check that the Worker is deployed, then press the button again.");
 }
-$("gen").onclick = async () => { $("link").textContent = await finalLink(); };
+$("gen").onclick = async () => {
+  try { $("link").textContent = await finalLink(); } catch(e){ $("link").textContent = e.message; }
+};
 $("copy").onclick = async () => {
-  const url = await finalLink(); $("link").textContent = url;
-  try { await navigator.clipboard.writeText(url); $("copy").textContent = "Copied!"; setTimeout(() => $("copy").textContent = "Copy link", 1500); }
-  catch(e){ $("copy").textContent = "Select the link and copy"; }
+  try {
+    const url = await finalLink(); $("link").textContent = url;
+    await navigator.clipboard.writeText(url); $("copy").textContent = "Copied!"; setTimeout(() => $("copy").textContent = "Copy link", 1500);
+  } catch(e){ $("link").textContent = e.message; }
 };
 $("open").onclick = async () => window.open(await finalLink(), "_blank", "noopener");
 
@@ -758,10 +764,18 @@ function applyAI(d){
   ["fromCode", "fromCity", "toCode", "toCity"].forEach(k => $(k).value = S[k] || "");
   $("date").value = S.date || "";
   save(); renderOptions();
-  return `Filled ${S.options.length} option(s) with the AI reader. Check every field before you create the link.`;
+  const aiNotes = (Array.isArray(d.notes) ? d.notes : []).map(n => String(n || "").trim()).filter(Boolean);
+  return {summary: `Filled ${S.options.length} option(s) with the AI reader. Check every field before you create the link.`, notes: aiNotes};
+}
+// Clean pasted text: fancy/bold/full-width letters become normal letters, invisible characters and odd spaces are removed
+function cleanPaste(t){
+  return String(t || "").normalize("NFKC")
+    .replace(/[\u200B-\u200F\u2060\uFEFF\u00AD\u202A-\u202E]/g, "")
+    .replace(/[\u00A0\u2007\u202F\u2002-\u200A\u3000]/g, " ")
+    .replace(/\r/g, "");
 }
 $("fillPaste").onclick = async () => {
-  const text = $("pasteText").value;
+  const text = cleanPaste($("pasteText").value);
   $("pasteResult").textContent = "Reading the quote with AI…";
   let data = null, why = "";
   if (WORKER.startsWith("__")) why = "the AI address is not set";
@@ -774,7 +788,11 @@ $("fillPaste").onclick = async () => {
       else why = (j.error || ("status " + r.status)) + (j.detail ? " — " + j.detail : "");
     } catch(e){ why = String(e); }
   }
-  if (data){ $("pasteResult").textContent = applyAI(data); }
+  if (data){
+    const res = applyAI(data);
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    $("pasteResult").innerHTML = esc(res.summary) + (res.notes.length ? "<br><br><b>Notes from the reader (check these):</b><br>" + res.notes.map(n => "• " + esc(n)).join("<br>") : "");
+  }
   else { $("pasteResult").textContent = applyQuote(text) + "\nAI reader did not work (" + why + "). Used the basic reader."; }
 };
 
