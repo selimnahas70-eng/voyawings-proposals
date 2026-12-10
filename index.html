@@ -720,40 +720,62 @@ function applyQuote(text){
 }
 $("openPaste").onclick = () => { $("pasteBox").hidden = !$("pasteBox").hidden; };
 function applyAI(d){
-  const year = S.dateIso ? S.dateIso.slice(0, 4) : new Date().getFullYear();
-  const nm = c => AP[c] ? AP[c][0] : "";
-  S.options = (d.options || []).map((o, i) => {
-    const segs = (o.segments || []).map(g => ({
-      fromCode: g.fromCode || "", fromName: nm(g.fromCode), toCode: g.toCode || "", toName: nm(g.toCode),
-      depDate: d.date || "", depTime: g.depTime || "", arrDate: d.date || "", arrTime: g.arrTime || "",
-      flight: g.flight || "", carrierName: AIRLINES[(g.flight || "").slice(0, 2)] || "",
-      cabin: o.cabin || "", duration: g.duration || "", layover: g.layover || "", overnight: !!g.overnight
-    }));
-    const price = Number(o.price) || 0;
-    return {label: o.label || ("Option " + String.fromCharCode(65 + i)), cabin: o.cabin || "Business",
-      code: AIRLINES[o.airlineCode] ? o.airlineCode : "", price, cost: price, stops: o.stops || "",
-      duration: o.duration || "", baggage: o.baggage || "", badges: "", segments: segs};
+  const plain = t => String(t || "").replace(/\s+/g, " ").trim();
+  const yearFor = dt => {
+    const m = plain(dt).match(/^(\w{3}) (\w{3}) (\d{1,2})$/);
+    if (!m) return null;
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const now = new Date().getFullYear();
+    for (let y = now; y <= now + 2; y++){
+      const dd = new Date(y, months.indexOf(m[2]), Number(m[3]));
+      if (dd.toLocaleDateString("en-US", {weekday: "short"}) === m[1]) return y;
+    }
+    return null;
+  };
+  const legs = (list, cabin) => (list || []).map(g => {
+    const from = plain(g.fromCode).toUpperCase(), to = plain(g.toCode).toUpperCase();
+    const dep = plain(g.depDate), arr = plain(g.arrDate) || dep;
+    return {fromCode: from, fromName: AP[from] ? AP[from][0] : plain(g.fromName), toCode: to, toName: AP[to] ? AP[to][0] : plain(g.toName),
+      depDate: dep, depTime: plain(g.depTime), arrDate: arr, arrTime: plain(g.arrTime),
+      flight: plain(g.flight), carrierName: plain(g.carrierName) || AIRLINES[plain(g.flight).split(" ")[0]] || "",
+      cabin: cabin, duration: plain(g.duration), layover: plain(g.layover), overnight: !!dep && dep !== arr};
   });
-  if (d.fromCode && AP[d.fromCode]){ S.fromCode = d.fromCode; S.fromCity = AP[d.fromCode][1]; }
-  if (d.toCode && AP[d.toCode]){ S.toCode = d.toCode; S.toCity = AP[d.toCode][1]; }
-  if (d.date){ S.date = `${d.date}, ${year}`; S.dateIso = isoOf(S.date, year); }
+  const opts = d.options || [];
+  const firstDep = opts[0] && opts[0].segments && opts[0].segments[0] ? plain(opts[0].segments[0].depDate) : "";
+  const year = yearFor(firstDep) || (S.dateIso ? +S.dateIso.slice(0, 4) : new Date().getFullYear());
+  S.options = opts.map((o, i) => {
+    const cabin = plain(o.cabin) || "Business";
+    const price = Math.round(Number(o.price) || 0);
+    return {label: "Option " + String.fromCharCode(65 + i), cabin: cabin, code: plain(o.airlineCode).toUpperCase(),
+      price: price, cost: price, stops: plain(o.stops), duration: plain(o.duration), baggage: plain(o.baggage), badges: "",
+      segments: legs(o.segments, cabin), returnSegments: legs(o.returnSegments, cabin),
+      returnStops: plain(o.returnStops), returnDuration: plain(o.returnDuration)};
+  });
+  const fc = plain(d.fromCode).toUpperCase(), tc = plain(d.toCode).toUpperCase();
+  if (fc && AP[fc]){ S.fromCode = fc; S.fromCity = AP[fc][1]; } else if (d.fromCity){ S.fromCity = plain(d.fromCity); }
+  if (tc && AP[tc]){ S.toCode = tc; S.toCity = AP[tc][1]; } else if (d.toCity){ S.toCity = plain(d.toCity); }
+  if (firstDep){ S.date = `${firstDep}, ${year}`; S.dateIso = isoOf(S.date, year); }
   ["fromCode", "fromCity", "toCode", "toCity"].forEach(k => $(k).value = S[k] || "");
   $("date").value = S.date || "";
   save(); renderOptions();
-  return `Filled ${S.options.length} option(s) with the reader. Check every field and edit anything before you create the link.`;
+  return `Filled ${S.options.length} option(s) with the AI reader. Check every field before you create the link.`;
 }
 $("fillPaste").onclick = async () => {
   const text = $("pasteText").value;
-  $("pasteResult").textContent = "Reading the quote…";
-  let data = null;
-  if (!WORKER.startsWith("__")){
+  $("pasteResult").textContent = "Reading the quote with AI…";
+  let data = null, why = "";
+  if (WORKER.startsWith("__")) why = "the AI address is not set";
+  else {
     try {
       const r = await fetch(WORKER + "/ai", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})});
-      if (r.ok){ data = await r.json(); }
-    } catch(e){ data = null; }
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.options && j.options.length) data = j;
+      else if (r.ok) why = "no options found";
+      else why = (j.error || ("status " + r.status)) + (j.detail ? " — " + j.detail : "");
+    } catch(e){ why = String(e); }
   }
-  if (data && data.options && data.options.length){ $("pasteResult").textContent = applyAI(data); }
-  else { $("pasteResult").textContent = applyQuote(text) + (WORKER.startsWith("__") ? "" : "\n(Reader offline: used the basic reader.)"); }
+  if (data){ $("pasteResult").textContent = applyAI(data); }
+  else { $("pasteResult").textContent = applyQuote(text) + "\nAI reader did not work (" + why + "). Used the basic reader."; }
 };
 
 renderOptions();
