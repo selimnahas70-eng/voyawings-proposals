@@ -537,8 +537,8 @@ function parseQuote(text){
     const missing = [];
     const dm = b.match(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+([A-Z][a-z]{2})\s+(\d{1,2})/);
     if (dm && !dateText) dateText = `${dm[1]} ${dm[2]} ${dm[3]}`;
-    const pm = b.match(/\$\s?([\d,]+)/);
-    const price = pm ? Number(pm[1].replace(/,/g, "")) : 0;
+    const pm = b.match(/\$\s?([\d,]+(?:\.\d+)?)/);
+    const price = pm ? Math.round(Number(pm[1].replace(/,/g, "")) || 0) : 0;
     if (!price) missing.push("price");
     const flights = [...b.matchAll(/\b([A-Z][A-Z0-9]|[A-Z0-9][A-Z])\s(\d{1,4})\b/g)].map(m => ({code: m[1], num: m[1] + " " + m[2]}));
     const times = [...b.matchAll(/\b(\d{1,2}:\d{2}\s?(?:am|pm))\b/gi)].map(m => m[1].replace(/\s/g, "").toLowerCase());
@@ -769,7 +769,9 @@ function applyAI(d){
   S.options.forEach(o => {
     if (!o.price) aiNotes.push(o.label + ": price is missing, enter it.");
     if (!o.code) aiNotes.push(o.label + ": airline is missing, choose it.");
+    if (!o.baggage) aiNotes.push(o.label + ": baggage is missing, enter it.");
     if (!o.segments.length) aiNotes.push(o.label + ": no flight legs found, enter them by hand.");
+    if (o.returnSegments.length && !o.returnDuration) aiNotes.push(o.label + ": return total time is missing, enter it if the client should see it.");
   });
   if (!S.fromCode || !S.toCode) aiNotes.push("From or to airport is missing, choose it.");
   if (!S.date) aiNotes.push("Travel date is missing, choose it.");
