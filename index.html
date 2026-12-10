@@ -751,7 +751,7 @@ function applyAI(d){
   const year = yearFor(firstDep) || (S.dateIso ? +S.dateIso.slice(0, 4) : new Date().getFullYear());
   S.options = opts.map((o, i) => {
     const cabin = plain(o.cabin) || "Business";
-    const price = Math.round(Number(o.price) || 0);
+    const price = (() => { const n = parseFloat(String(o.price == null ? "" : o.price).replace(/[^0-9.]/g, "")); return isNaN(n) ? 0 : Math.round(n); })();
     return {label: "Option " + String.fromCharCode(65 + i), cabin: cabin, code: plain(o.airlineCode).toUpperCase(),
       price: price, cost: price, stops: plain(o.stops), duration: plain(o.duration), baggage: plain(o.baggage), badges: "",
       segments: legs(o.segments, cabin), returnSegments: legs(o.returnSegments, cabin),
@@ -765,6 +765,14 @@ function applyAI(d){
   $("date").value = S.date || "";
   save(); renderOptions();
   const aiNotes = (Array.isArray(d.notes) ? d.notes : []).map(n => String(n || "").trim()).filter(Boolean);
+  // the page checks the fields itself, so a blank field is always listed
+  S.options.forEach(o => {
+    if (!o.price) aiNotes.push(o.label + ": price is missing, enter it.");
+    if (!o.code) aiNotes.push(o.label + ": airline is missing, choose it.");
+    if (!o.segments.length) aiNotes.push(o.label + ": no flight legs found, enter them by hand.");
+  });
+  if (!S.fromCode || !S.toCode) aiNotes.push("From or to airport is missing, choose it.");
+  if (!S.date) aiNotes.push("Travel date is missing, choose it.");
   return {summary: `Filled ${S.options.length} option(s) with the AI reader. Check every field before you create the link.`, notes: aiNotes};
 }
 // Clean pasted text: fancy/bold/full-width letters become normal letters, invisible characters and odd spaces are removed
