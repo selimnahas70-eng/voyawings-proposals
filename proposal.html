@@ -149,7 +149,7 @@ if (!D || !Array.isArray(D.options)) {
 
   function mailto(o){
     const subject = `Flight request: ${o.label} ${r.fromCode || ""} to ${r.toCode || ""}, ${D.date || ""}`;
-    const body = `Hello VoyaWings,\n\nI would like to request ${o.label} (${o.cabin}, ${(o.airline || {}).name || ""}) from ${r.from || ""} to ${r.to || ""} on ${D.date || ""}, at ${money(o.price)} per adult.\n\nMy name:\nMy phone:\nAny notes:\n`;
+    const body = `Hello Selim,\n\nI would like to request ${o.label} (${o.cabin}, ${(o.airline || {}).name || ""}) from ${r.from || ""} to ${r.to || ""} on ${D.date || ""}, at ${money(o.price)} per adult.\n\nThank you.`;
     return `mailto:${D.email || ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
