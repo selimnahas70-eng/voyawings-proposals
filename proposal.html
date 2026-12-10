@@ -140,6 +140,7 @@ if (!D || !Array.isArray(D.options)) {
       <div class="kvs">
         <div class="kv"><span>Outbound travel time</span><span>${esc(o.duration)}</span></div>
         <div class="kv"><span>Outbound stops</span><span>${esc(o.stops)}</span></div>
+        ${hasReturn && o.returnDuration ? `<div class="kv"><span>Return travel time</span><span>${esc(o.returnDuration)}</span></div>` : ""}
         ${hasReturn ? `<div class="kv"><span>Return stops</span><span>${esc(o.returnStops)}</span></div>` : ""}
         <div class="kv"><span>Price per adult</span><span>${money(o.price)} USD</span></div>
       </div>

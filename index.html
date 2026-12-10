@@ -225,6 +225,7 @@ function optHtml(o, oi){
       <div class="fields" style="margin-top:8px">
         <div><label>Stops</label><input data-o="${oi}" data-f="stops" value="${esc(o.stops)}"></div>
         <div><label>Total travel time</label><input data-o="${oi}" data-f="duration" value="${esc(o.duration)}"></div>
+        <div><label>Return travel time</label><input data-o="${oi}" data-f="returnDuration" value="${esc(o.returnDuration || "")}"></div>
         <div style="grid-column:1/-1"><label>Baggage</label><input data-o="${oi}" data-f="baggage" value="${esc(o.baggage)}"></div>
         <div style="grid-column:1/-1"><label>Badges (comma separated, * = gold)</label><input data-o="${oi}" data-f="badges" value="${esc(o.badges)}"></div>
       </div>
@@ -770,6 +771,7 @@ function applyAI(d){
     if (!o.price) aiNotes.push(o.label + ": price is missing, enter it.");
     if (!o.code) aiNotes.push(o.label + ": airline is missing, choose it.");
     if (!o.segments.length) aiNotes.push(o.label + ": no flight legs found, enter them by hand.");
+    if (o.returnSegments.length && !o.returnDuration) aiNotes.push(o.label + ": return travel time is missing, enter it in More details.");
   });
   if (!S.fromCode || !S.toCode) aiNotes.push("From or to airport is missing, choose it.");
   if (!S.date) aiNotes.push("Travel date is missing, choose it.");
