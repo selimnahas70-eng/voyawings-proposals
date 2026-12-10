@@ -138,11 +138,9 @@ if (!D || !Array.isArray(D.options)) {
     const rk = D.risk || {};
     return `${legs}
       <div class="kvs">
-        <div class="kv"><span>Cabin</span><span>${esc(o.cabin)}</span></div>
         <div class="kv"><span>Outbound travel time</span><span>${esc(o.duration)}</span></div>
         <div class="kv"><span>Outbound stops</span><span>${esc(o.stops)}</span></div>
-        ${hasReturn ? `<div class="kv"><span>Return travel time</span><span>${esc(o.returnDuration)}</span></div><div class="kv"><span>Return stops</span><span>${esc(o.returnStops)}</span></div>` : ""}
-        <div class="kv"><span>Baggage</span><span>${esc(o.baggage)}</span></div>
+        ${hasReturn ? `<div class="kv"><span>Return stops</span><span>${esc(o.returnStops)}</span></div>` : ""}
         <div class="kv"><span>Price per adult</span><span>${money(o.price)} USD</span></div>
       </div>
       <div class="riskbox"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 L28 6 V16 C28 25 22 30 15 33 C8 30 2 25 2 16 V6 Z" fill="#c9a35b"/><path d="M9 17 L13.5 21.5 L21.5 13.5" stroke="#0f2c4a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>${esc(rk.title || "Book with confidence")}</strong><div class="rb-body">${esc(rk.body || "")}</div></div></div>`;

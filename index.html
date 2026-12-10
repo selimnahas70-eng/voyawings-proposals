@@ -769,9 +769,7 @@ function applyAI(d){
   S.options.forEach(o => {
     if (!o.price) aiNotes.push(o.label + ": price is missing, enter it.");
     if (!o.code) aiNotes.push(o.label + ": airline is missing, choose it.");
-    if (!o.baggage) aiNotes.push(o.label + ": baggage is missing, enter it.");
     if (!o.segments.length) aiNotes.push(o.label + ": no flight legs found, enter them by hand.");
-    if (o.returnSegments.length && !o.returnDuration) aiNotes.push(o.label + ": return total time is missing, enter it if the client should see it.");
   });
   if (!S.fromCode || !S.toCode) aiNotes.push("From or to airport is missing, choose it.");
   if (!S.date) aiNotes.push("Travel date is missing, choose it.");
