@@ -758,7 +758,8 @@ function applyAI(d){
   ["fromCode", "fromCity", "toCode", "toCity"].forEach(k => $(k).value = S[k] || "");
   $("date").value = S.date || "";
   save(); renderOptions();
-  return `Filled ${S.options.length} option(s) with the AI reader. Check every field before you create the link.`;
+  const aiNotes = (Array.isArray(d.notes) ? d.notes : []).map(n => String(n || "").trim()).filter(Boolean);
+  return {summary: `Filled ${S.options.length} option(s) with the AI reader. Check every field before you create the link.`, notes: aiNotes};
 }
 $("fillPaste").onclick = async () => {
   const text = $("pasteText").value;
@@ -774,7 +775,11 @@ $("fillPaste").onclick = async () => {
       else why = (j.error || ("status " + r.status)) + (j.detail ? " — " + j.detail : "");
     } catch(e){ why = String(e); }
   }
-  if (data){ $("pasteResult").textContent = applyAI(data); }
+  if (data){
+    const res = applyAI(data);
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    $("pasteResult").innerHTML = esc(res.summary) + (res.notes.length ? "<br><br><b>Notes from the reader (check these):</b><br>" + res.notes.map(n => "• " + esc(n)).join("<br>") : "");
+  }
   else { $("pasteResult").textContent = applyQuote(text) + "\nAI reader did not work (" + why + "). Used the basic reader."; }
 };
 
