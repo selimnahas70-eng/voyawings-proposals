@@ -74,7 +74,7 @@
   <div id="err"><strong>This link is incomplete.</strong><br>Ask your VoyaWings agent for a new link.</div>
 </main>
 
-<script>
+<script type="module">
 const money = n => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -86,10 +86,18 @@ function decodeData(token){
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+// Short links carry only an id; the data is fetched from the link service
+const LINK_SERVICE = "https://voyawings-link.selimnahas70.workers.dev";
 let D = null;
 try {
-  const token = new URLSearchParams(location.search).get("d");
-  D = token ? decodeData(token) : null;
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id");
+  let packed = params.get("d");
+  if (id){
+    const res = await fetch(LINK_SERVICE + "/data/" + encodeURIComponent(id));
+    packed = res.ok ? (await res.text()).trim() : null;
+  }
+  D = packed ? decodeData(packed) : null;
 } catch (e) { D = null; }
 
 if (!D || !Array.isArray(D.options)) {
